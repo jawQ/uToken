@@ -60,6 +60,7 @@
 - 根目录采用 Swift Package：App、Core、Tests 三个 target；仅依赖固定版本 Sparkle 2.9.4。
 - 提供本地脚本：
   - 构建 Universal 2 release `.app`。
+  - 在构建目录 `.build` 中生成 `.metadata_never_index` 阻止 Spotlight/Launchpad 索引，防止出现重复的 App 图标。
   - 生成 Info.plist、资源和 Sparkle framework。
   - ad-hoc codesign 并验证 arm64/x86_64、Bundle ID 和版本。
   - 可选安装到 `/Applications/uToken.app`。

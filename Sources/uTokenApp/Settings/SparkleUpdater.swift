@@ -17,21 +17,32 @@ public final class SparkleUpdater: ObservableObject {
     @Published public var canCheckForUpdates: Bool = false
 
     public init() {
-        // 在正式 App Bundle 中初始化 Sparkle 控制器
-        if Bundle.main.bundleIdentifier != nil {
-            self.updaterController = SPUStandardUpdaterController(
-                startingUpdater: true,
-                updaterDelegate: nil,
-                userDriverDelegate: nil
-            )
-            self.canCheckForUpdates = true
-        } else {
-            self.canCheckForUpdates = false
-        }
+        guard Self.hasValidUpdateConfiguration else { return }
+
+        self.updaterController = SPUStandardUpdaterController(
+            startingUpdater: true,
+            updaterDelegate: nil,
+            userDriverDelegate: nil
+        )
+        self.canCheckForUpdates = true
     }
 
     /// 触发检查更新
     public func checkForUpdates() {
         updaterController?.checkForUpdates(nil)
+    }
+
+    /// 未配置更新签名的构建不应启动 Sparkle，否则会在打开设置时弹出配置错误
+    private static var hasValidUpdateConfiguration: Bool {
+        guard Bundle.main.bundleIdentifier != nil,
+              let feedURLString = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
+              let feedURL = URL(string: feedURLString),
+              feedURL.scheme == "https",
+              let publicKey = Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String
+        else {
+            return false
+        }
+
+        return !publicKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 }

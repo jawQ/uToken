@@ -71,6 +71,7 @@ public struct SettingsView: View {
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(.indigo)
+                        .disabled(!sparkleUpdater.canCheckForUpdates)
                     }
                 }
             }

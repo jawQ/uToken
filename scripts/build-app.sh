@@ -26,6 +26,22 @@ CONTENTS_DIR="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 FRAMEWORKS_DIR="$CONTENTS_DIR/Frameworks"
+DIST_DIR="$PROJECT_DIR/dist"
+LEGACY_DIST_APP="$DIST_DIR/$APP_NAME.app"
+LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+
+mkdir -p "$PROJECT_DIR/.build" "$DIST_DIR"
+
+# 构建目录必须在创建 .app 前排除索引，否则 Spotlight 可能抢先注册它。
+touch "$PROJECT_DIR/.build/.metadata_never_index"
+
+# 清理由旧打包流程遗留在 dist 下的 .app。发布产物只保留 ZIP 和校验文件。
+if [ -d "$LEGACY_DIST_APP" ]; then
+    if [ -x "$LSREGISTER" ]; then
+        "$LSREGISTER" -u "$LEGACY_DIST_APP" >/dev/null 2>&1 || true
+    fi
+    rm -rf "$LEGACY_DIST_APP"
+fi
 
 cd "$PROJECT_DIR"
 echo "==> 正在使用 Swift Package Manager 编译 Release 二进制..."
@@ -116,8 +132,6 @@ echo "==> 验证 Bundle..."
 codesign -v "$APP_BUNDLE"
 lipo -info "$MACOS_DIR/$BINARY_NAME" || true
 
-DIST_DIR="$PROJECT_DIR/dist"
-mkdir -p "$DIST_DIR"
 ZIP_PATH="$DIST_DIR/${APP_NAME}-${APP_VERSION}-macos.zip"
 
 echo "==> 打包 Release Zip 包..."
