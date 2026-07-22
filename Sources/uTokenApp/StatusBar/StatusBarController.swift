@@ -111,7 +111,7 @@ public final class StatusBarController {
         if settingsWindowController == nil {
             let settingsView = SettingsView()
             let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 450, height: 260),
+                contentRect: NSRect(origin: .zero, size: SettingsView.windowSize),
                 styleMask: [.titled, .closable],
                 backing: .buffered,
                 defer: false
